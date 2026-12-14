@@ -4,7 +4,7 @@
    ny konfiguration "labels" til egne navne på lys, rum og scener. Kommentarer i koden er fortsat på italiensk.
    Udgives under GPL-3.0 (se LICENSE). */
 /* VERSION: ret kun her (se CLAUDE.md) */
-window.NORDLYS_VERSION = "2.91";
+window.NORDLYS_VERSION = "2.92";
 
 
 /* ---- disegno.js ---- */
@@ -2952,7 +2952,7 @@ window.NORDLYS_VERSION = "2.91";
       var ph = hid ? enFetch(key, hid).then(function (b) { return b.map(function (z) { return { t: z.t, v: Math.max(0, z.v * hk) }; }); }).catch(function () { return []; }) : Promise.resolve([]);
       Promise.all([enFetch(key), ps, pg, pe, ph]).then(function (r) { EN.hps = r[4] || []; EN.series = r[0]; EN.sol = r[1]; EN.net = r[2]; EN.evs = (function () { var mn = +ENT.energy.evMin || 0; return mn > 0 ? (r[3] || []).map(function (d) { return d.v < mn ? { t: d.t, v: 0 } : d; }) : r[3]; })(); EN.rangeKey = key; EN.last = Date.now(); EN.busy = false; drawChart(); }).catch(function () { EN.busy = false; EN.series = []; EN.sol = []; EN.net = []; EN.evs = []; EN.hps = []; drawChart(); });
     }
-    /* Nordlys: energy.kpiGrid: true = felterne som 7 dage, 7 uger og 12 måneder (2 rækker à 6) i stedet for i dag … i år */
+    /* Nordlys: energy.kpiGrid: true = felterne som 7 dage, 7 uger og 12 måneder (2 rækker à 6) i stedet for i dag … i år; energy.kpiGridMonths: false skjuler de 12 måneder */
     function kgIds() { var E = ENT.energy; return { h: E.energyTotal, c: E.costTotal, r: E.revenueTotal, s: E.solarEnergy || E.solarToday, e: E.evEnergy || E.evToday, ek: E.evCost, b: E.gridImport }; }
     function kgLoad() {
       if (!LIVE || !HASS) return; var ids = kgIds(), list = []; Object.keys(ids).forEach(function (k) { if (ids[k] && list.indexOf(ids[k]) < 0) list.push(ids[k]); }); if (!list.length) return;
@@ -3000,7 +3000,7 @@ window.NORDLYS_VERSION = "2.91";
           + (hasSol ? '<div class="kg-sol"><span class="kg-l"><i class="mdi mdi-solar-power-variant"></i>Solceller</span><span class="kg-v s">' + fmtKwh(o.s) + '<small>kWh</small></span><span class="kg-sold">' + (o.r === null ? "&nbsp;" : "+" + f2(o.r) + " kr. solgt") + "</span></div>" : "")
           + '<div class="kg-net' + (nv === null ? "" : nv >= 0 ? " pos" : " neg") + '">Resultat<b>' + (nv === null ? "—" : (nv >= 0 ? "+" : "−") + f2(Math.abs(nv)) + " kr.") + "</b></div></article>"; };
       var row = function (arr) { return '<div class="kg-row" style="--n:' + arr.length + '">' + arr.map(box).join("") + "</div>"; };
-      var h = '<h2 class="sec-title">Sidste 7 dage</h2>' + row(days) + '<h2 class="sec-title">Sidste 7 uger</h2>' + row(weeks) + '<h2 class="sec-title">Sidste 12 måneder</h2>' + row(months.slice(0, 6)) + row(months.slice(6));
+      var h = '<h2 class="sec-title">Sidste 7 dage</h2>' + row(days) + '<h2 class="sec-title">Sidste 7 uger</h2>' + row(weeks) + (ENT.energy.kpiGridMonths === false ? "" : '<h2 class="sec-title">Sidste 12 måneder</h2>' + row(months.slice(0, 6)) + row(months.slice(6)));
       if (gb.dataset.sig !== h) { gb.dataset.sig = h; gb.innerHTML = h; hydrate(gb); }
     }
     function daysLoad() {
