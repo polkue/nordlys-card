@@ -242,6 +242,25 @@ reportTab:
 dock: [hus, energi, statistik, økonomi, rapport]
 ```
 
+### Fjernvarme i egen fane
+
+`heatTab` giver en ny fane, Fjernvarme, i bundmenuen. Den bygger på integrationen [Dansk Fjernvarme](https://github.com/DKAnord/fjernvarme-dk-ha) (`kmd_easy_energy`) og læser alt fra dens `…_overblik`-sensor. Fanen ligner Energi og viser:
+
+- seneste hele døgn i en måler, farvet efter forbruget sammenlignet med månedens gennemsnit
+- varmepris, vand (m³) i seneste døgn og hvornår der sidst er hentet data
+- felter for seneste døgn, denne måned, i år (med % i forhold til samme måneder sidste år) og årsprognose, alle med kr.
+- forbrug pr. dag i måneden (kWh eller kr.), forbrug pr. måned i år mod sidste år og en døgnprofil (gennemsnit pr. time)
+
+Med `sync` sat til integrationens knap "Synkroniser MitID" bliver feltet "Hentet …" en knap, der starter en ny MitID-hentning. `name` ændrer fanens navn. Tilføj `fjernvarme` til `dock`, hvis du bruger `dock`.
+
+```yaml
+heatTab:
+  entity: sensor.<værk>_overblik             # overblikssensoren fra Dansk Fjernvarme
+  sync: button.<værk>_synkroniser_mitid      # valgfri: knap til ny MitID-hentning
+  name: Fjernvarme                           # valgfri
+dock: [hus, energi, fjernvarme]
+```
+
 ### Husholdning
 
 `household` giver en ny fane, Husholdning, i bundmenuen. Hvert apparat vises med en tegnet vaskemaskine, der drejer, når den kører, status og resttid, effekt nu samt strøm og vand i dag, denne måned, i år og i alt (ud fra statistikken). Tilføj `husholdning` til `dock`, hvis du bruger `dock`.
