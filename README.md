@@ -249,7 +249,7 @@ dock: [hus, energi, statistik, økonomi, rapport]
 - seneste hele døgn i en måler, farvet efter forbruget sammenlignet med månedens gennemsnit
 - varmepris, vand (m³) i seneste døgn og hvornår der sidst er hentet data
 - felter for seneste døgn, denne måned, i år (med % i forhold til samme måneder sidste år) og årsprognose, alle med kr.
-- forbrug pr. dag i måneden (kWh eller kr.), forbrug pr. måned i år mod sidste år og en døgnprofil (gennemsnit pr. time)
+- forbrug pr. dag i måneden (kWh eller kr.) med tallet lodret over hver søjle og en skala til venstre, som på Energi, forbrug pr. måned i år mod sidste år og en døgnprofil (gennemsnit pr. time)
 
 Med `sync` sat til integrationens knap "Synkroniser MitID" bliver feltet "Hentet …" en knap, der starter en ny MitID-hentning. `name` ændrer fanens navn. Tilføj `fjernvarme` til `dock`, hvis du bruger `dock`.
 
