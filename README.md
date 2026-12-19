@@ -259,8 +259,11 @@ heatTab:
   entity: sensor.<værk>_overblik             # overblikssensoren fra Dansk Fjernvarme
   sync: button.<værk>_synkroniser_mitid      # valgfri: knap til ny MitID-hentning
   name: Fjernvarme                           # valgfri
+  primary: kr                                # valgfri: kroner som det store tal, kWh som det lille
 dock: [hus, energi, fjernvarme]
 ```
+
+Med `primary: kr` viser måleren, felterne og forbrug pr. dag kroner som det store tal og kWh som det lille. Pr. dag starter på kr. (kan stadig skiftes til kWh). Uden nøglen er kWh det store tal som før. Forbrug pr. måned og døgnprofilen bliver i kWh, fordi sidste års priser ikke kendes.
 
 ### Husholdning
 

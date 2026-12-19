@@ -4,7 +4,7 @@
    ny konfiguration "labels" til egne navne på lys, rum og scener. Kommentarer i koden er fortsat på italiensk.
    Udgives under GPL-3.0 (se LICENSE). */
 /* VERSION: ret kun her (se CLAUDE.md) */
-window.NORDLYS_VERSION = "2.92";
+window.NORDLYS_VERSION = "2.93";
 
 
 /* ---- disegno.js ---- */
@@ -1559,7 +1559,7 @@ window.NORDLYS_VERSION = "2.92";
       if (rbt && (!rdk || rdk.indexOf("rapport") > -1 || rdk.indexOf("rap") > -1)) rbt.hidden = false; }
     /* Nordlys: heatTab: { entity: "sensor.<værk>_overblik", sync: "button.<værk>_synkroniser_mitid", name: "Fjernvarme" } giver fanen Fjernvarme (dock: fjernvarme)
        med data fra integrationen Dansk Fjernvarme (kmd_easy_energy): seneste døgn, måned, år, prognose, forbrug pr. dag, pr. måned og døgnprofil. */
-    var HT = { sig: "", unit: "kwh" };
+    var HT = { sig: "", unit: "kwh", uset: 0 };
     function htCfg() { var c = CFG.heatTab; if (!c) return null; if (typeof c === "string") c = { entity: c }; return c.entity ? c : null; }
     function htEsc(t) { return String(t === null || t === undefined ? "" : t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
     function htN(v, d) { return v === null || v === undefined || isNaN(v) ? "—" : Number(v).toLocaleString("da-DK", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
@@ -1569,11 +1569,15 @@ window.NORDLYS_VERSION = "2.92";
     function htRender() {
       var box = $("#view-heat"), c = htCfg(); if (!box || !c) return;
       var s = sv(c.entity), A = s ? s.attributes || {} : null;
-      var sig = s ? s.last_updated + "|" + HT.unit : "none";
+      var sig = s ? s.last_updated + "|" + HT.unit + "|" + (c.primary || "") : "none";
       if (sig === HT.sig) return; HT.sig = sig;
       var nm = htEsc(c.name || "Fjernvarme");
       if (!A || !A.monthly) { box.innerHTML = '<article class="card rap-msg" style="padding:22px;text-align:center;color:var(--dim)">' + nm + ": ingen data endnu. Tjek integrationen Dansk Fjernvarme.</article>"; return; }
       var CE = A.cost_estimate || {}, price = Number(CE.effective_price_dkk_per_kwh || A.energy_price_dkk_per_kwh || 0) || null;
+      /* Nordlys: heatTab.primary: "kr" viser kroner som det store tal (måler, felter, pr. dag) og kWh som det lille */
+      var KR = !!price && String(c.primary || "").toLowerCase().replace(/\./g, "") === "kr";
+      if (!HT.uset) { HT.uset = 1; HT.unit = KR ? "eur" : "kwh"; }
+      var kr = function (v, given) { return given !== null && given !== undefined ? Number(given) : (v !== null && v !== undefined && price ? v * price : null); };
       var now = new Date(), yr = now.getFullYear(), mo = now.getMonth(), M = A.monthly || {}, MY = M[String(yr)] || {}, MP = M[String(yr - 1)] || {};
       var D = A.daily && A.daily.days ? A.daily.days : {}, dkeys = Object.keys(D).map(Number).filter(function (x) { return !isNaN(x); }).sort(function (a, b) { return a - b; });
       var avg = A.daily && A.daily.gennemsnit !== undefined ? Number(A.daily.gennemsnit) : null, LR = A.latest_reading || {};
@@ -1587,20 +1591,20 @@ window.NORDLYS_VERSION = "2.92";
       var ls = A.last_sync ? new Date(A.last_sync) : null, dsy = ls ? Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(ls.getFullYear(), ls.getMonth(), ls.getDate())) / 864e5) : null;
       var syt = dsy === null ? "Ikke synkroniseret" : dsy <= 0 ? "Hentet i dag" : dsy === 1 ? "Hentet i går" : "Hentet for " + dsy + " dage siden";
       var chips = (price ? '<span class="chip"><i class="mdi mdi-cash"></i><span><b>' + htN(price, 2) + "</b> kr./kWh</span></span>" : "")
+        + (KR && last !== null ? '<span class="chip"><i class="mdi mdi-lightning-bolt"></i><span><b>' + htN(last) + "</b> kWh</span></span>" : "")
         + (m3 !== null ? '<span class="chip"><i class="mdi mdi-water"></i><span><b>' + htN(m3, 1) + "</b> m³ vand/døgn</span></span>" : "")
         + (c.sync ? '<button type="button" class="chip ht-sync' + (A.sync_reminder ? " warn" : "") + '" title="Hent nye data med MitID"><i class="mdi mdi-cloud-sync-outline"></i><span>' + syt + "</span></button>" : '<span class="chip' + (A.sync_reminder ? " warn" : "") + '"><i class="mdi mdi-cloud-check-outline"></i><span>' + syt + "</span></span>");
       var h = '<div class="en-top" style="--i:0"><article class="card en-hero ht-hero" data-lvl="' + lvl + '"><div class="en-gauges"><div class="en-gauge ht"><svg viewBox="0 0 220 200" class="gsvg" aria-hidden="true"><defs><linearGradient id="htgrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FDBA74"/><stop offset=".6" stop-color="#F97316"/><stop offset="1" stop-color="#EF4444"/></linearGradient><filter id="htgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>'
         + '<path class="g-track" d="' + arc + '" pathLength="100"/><path class="g-val g-glow" d="' + arc + '" pathLength="100" stroke-dasharray="' + dash.toFixed(1) + ' 100" filter="url(#htgl)"/><path class="g-val" d="' + arc + '" pathLength="100" stroke-dasharray="' + dash.toFixed(1) + ' 100"/></svg>'
-        + '<div class="g-center"><span class="g-num">' + htN(last) + '</span><span class="g-unit">kWh</span><span class="g-lab">Seneste døgn</span></div></div></div>'
-        + '<div class="en-side"><p class="eyebrow"><i class="mdi mdi-radiator"></i> ' + nm + (lastD ? " · " + lastD.toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long" }) : "") + "</p><h3>" + ttl + '</h3><p class="d">' + (avg !== null ? "Gennemsnit i " + (A.daily.month ? htEsc(String(A.daily.month).split(" ")[0].toLowerCase()) : "måneden") + ": <b>" + htN(avg) + "</b> kWh pr. døgn" : "Data fra forsyningen") + '</p><div class="en-chips">' + chips + "</div></div></article></div>";
+        + '<div class="g-center"><span class="g-num">' + (KR ? htN(kr(last, CE.latest_day_dkk)) : htN(last)) + '</span><span class="g-unit">' + (KR ? "kr." : "kWh") + '</span><span class="g-lab">Seneste døgn</span></div></div></div>'
+        + '<div class="en-side"><p class="eyebrow"><i class="mdi mdi-radiator"></i> ' + nm + (lastD ? " · " + lastD.toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long" }) : "") + "</p><h3>" + ttl + '</h3><p class="d">' + (avg !== null ? "Gennemsnit i " + (A.daily.month ? htEsc(String(A.daily.month).split(" ")[0].toLowerCase()) : "måneden") + ": <b>" + (KR ? htN(avg * price) + "</b> kr." : htN(avg) + "</b> kWh") + " pr. døgn" : "Data fra forsyningen") + '</p><div class="en-chips">' + chips + "</div></div></article></div>";
       /* felter: seneste døgn, denne måned, i år, prognose */
       var monNow = MY[HT_MDR[mo]], ytd = 0, ytdP = 0, ytdFull = 0, ytdFullP = 0;
       for (var i = 0; i <= mo; i++) { var a1 = MY[HT_MDR[i]], b1 = MP[HT_MDR[i]]; if (a1 !== undefined) ytd += Number(a1); if (i < mo) { if (a1 !== undefined) ytdFull += Number(a1); if (b1 !== undefined) ytdFullP += Number(b1); } }
       var cmp = ytdFullP > 0 && mo > 0 ? (ytdFull - ytdFullP) / ytdFullP : null, monP = MP[HT_MDR[mo]];
-      var kr = function (v, given) { return given !== null && given !== undefined ? Number(given) : (v !== null && v !== undefined && price ? v * price : null); };
-      var kpi = function (ic, lbl, v, krv, sub) { return '<article class="card kpi"><span class="k-l"><i class="mdi ' + ic + '"></i>' + lbl + '</span><span class="k-v">' + htN(v) + "<small>kWh</small></span>" + (krv !== null ? '<span class="k-c">' + fmtEur(krv) + "</span>" : "") + (sub ? '<span class="k-s">' + sub + "</span>" : "") + "</article>"; };
+      var kpi = function (ic, lbl, v, krv, sub) { return '<article class="card kpi"><span class="k-l"><i class="mdi ' + ic + '"></i>' + lbl + '</span><span class="k-v">' + (KR && krv !== null ? htN(krv) + "<small>kr.</small>" : htN(v) + "<small>kWh</small>") + "</span>" + (krv !== null ? '<span class="k-c">' + (KR ? htN(v) + " kWh" : fmtEur(krv)) + "</span>" : "") + (sub ? '<span class="k-s">' + sub + "</span>" : "") + "</article>"; };
       h += '<div class="kpis ht-kpis" style="--i:1">'
-        + kpi("mdi-calendar-today", "Seneste døgn", last, kr(last, CE.latest_day_dkk), avg !== null && last !== null ? (last >= avg ? "+" : "−") + htN(Math.abs(last - avg)) + " kWh ift. gns." : "")
+        + kpi("mdi-calendar-today", "Seneste døgn", last, kr(last, CE.latest_day_dkk), avg !== null && last !== null ? (last >= avg ? "+" : "−") + (KR ? htN(Math.abs(last - avg) * price) + " kr." : htN(Math.abs(last - avg)) + " kWh") + " ift. gns." : "")
         + kpi("mdi-calendar-month", "Denne måned", monNow !== undefined ? Number(monNow) : null, kr(monNow, CE.current_month_dkk), monP !== undefined ? "Hele " + HT_MDR[mo].toLowerCase() + " " + (yr - 1) + ": " + htN(monP) + " kWh" : "")
         + kpi("mdi-calendar-range", "I år", ytd, kr(ytd, CE.ytd_dkk), cmp !== null ? '<span class="' + (cmp <= 0 ? "pos" : "neg") + '">' + (cmp >= 0 ? "+" : "−") + Math.abs(Math.round(cmp * 100)) + " %</span> ift. jan–" + HT_MDR[mo - 1].toLowerCase() + " " + (yr - 1) : "")
         + (CE.forecast_annual_kwh ? kpi("mdi-crystal-ball", "Årsprognose", Number(CE.forecast_annual_kwh), CE.forecast_annual_dkk !== undefined ? Number(CE.forecast_annual_dkk) : null, "Variabel varmeudgift") : kpi("mdi-history", "Sidste år", Object.keys(MP).reduce(function (t, k) { return t + Number(MP[k] || 0); }, 0), null, "Hele " + (yr - 1)))
@@ -1610,7 +1614,7 @@ window.NORDLYS_VERSION = "2.92";
       var vals = dkeys.map(function (k) { return eur ? Number(D[k]) * (price || 0) : Number(D[k]); }), vmx = Math.max.apply(null, vals.concat([1]));
       var fv = function (v) { return eur ? htN(v, 0) : htN(v); };
       h += '<article class="card en-days" style="--i:2"><div class="en-chart-head"><h3>Forbrug pr. dag <small>' + htEsc(A.daily && A.daily.month ? String(A.daily.month).toLowerCase() : "") + '</small></h3>'
-        + (price ? '<div class="rchips ht-unit" role="group" aria-label="Enhed"><button type="button" data-u="kwh" aria-pressed="' + !eur + '">kWh</button><button type="button" data-u="eur" aria-pressed="' + eur + '">kr.</button></div>' : "") + "</div>";
+        + (price ? (function () { var bk = '<button type="button" data-u="kwh" aria-pressed="' + !eur + '">kWh</button>', be = '<button type="button" data-u="eur" aria-pressed="' + eur + '">kr.</button>'; return '<div class="rchips ht-unit" role="group" aria-label="Enhed">' + (KR ? be + bk : bk + be) + "</div>"; })() : "") + "</div>";
       if (dkeys.length) {
         h += '<div class="days ht-days dax" style="grid-template-columns:repeat(' + Math.max(dkeys.length, 7) + ',minmax(0,1fr))">' + dkeys.map(function (k, j) {
           var dd = new Date(yr, mo, k), part = k === dkeys[dkeys.length - 1] && A.daily.latest_complete === false;
@@ -1618,7 +1622,7 @@ window.NORDLYS_VERSION = "2.92";
           return '<div class="day pair dvert' + (k === today || part ? " today" : "") + '" title="' + dd.toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long" }) + " · " + htN(D[k]) + " kWh" + (price ? " · " + fmtEur(D[k] * price) : "") + (part ? " (ufuldstændigt døgn)" : "") + '"><span class="d-v"></span><span class="bars" style="height:' + (hp * .7).toFixed(1) + '%"><span class="bar2 ht"' + (part ? ' data-part=""' : "") + ' style="height:100%"><b class="dvv">' + fv(vals[j]) + '</b></span></span><span class="d-l">' + k + "</span></div>";
         }).join("") + "</div>";
         var tot = 0; dkeys.forEach(function (k) { tot += Number(D[k]); });
-        h += '<div class="en-stats" style="margin-top:12px"><span class="chip"><i class="mdi mdi-sigma"></i><span>I alt <b>' + htN(tot) + " kWh</b>" + (price ? " · " + fmtEur(tot * price) : "") + '</span></span>' + (avg !== null ? '<span class="chip"><i class="mdi mdi-chart-line-variant"></i><span>Gns. <b>' + htN(avg) + " kWh</b></span></span>" : "") + (A.daily.minimum !== undefined ? '<span class="chip"><i class="mdi mdi-arrow-collapse-down"></i><span>Min <b>' + htN(A.daily.minimum) + '</b></span></span><span class="chip"><i class="mdi mdi-arrow-collapse-up"></i><span>Maks <b>' + htN(A.daily.maksimum) + "</b></span></span>" : "") + "</div>";
+        h += '<div class="en-stats" style="margin-top:12px"><span class="chip"><i class="mdi mdi-sigma"></i><span>I alt ' + (KR ? "<b>" + fmtEur(tot * price) + "</b> · " + htN(tot) + " kWh" : "<b>" + htN(tot) + " kWh</b>" + (price ? " · " + fmtEur(tot * price) : "")) + '</span></span>' + (avg !== null ? '<span class="chip"><i class="mdi mdi-chart-line-variant"></i><span>Gns. <b>' + (KR ? htN(avg * price) + " kr." : htN(avg) + " kWh") + "</b></span></span>" : "") + (A.daily.minimum !== undefined ? '<span class="chip"><i class="mdi mdi-arrow-collapse-down"></i><span>Min <b>' + (KR ? htN(A.daily.minimum * price) + " kr." : htN(A.daily.minimum)) + '</b></span></span><span class="chip"><i class="mdi mdi-arrow-collapse-up"></i><span>Maks <b>' + (KR ? htN(A.daily.maksimum * price) + " kr." : htN(A.daily.maksimum)) + "</b></span></span>" : "") + "</div>";
       } else h += '<div class="en-empty" style="position:static;height:120px;display:grid">Ingen dagsdata endnu</div>';
       h += "</article>";
       /* forbrug pr. måned: i år mod sidste år */
