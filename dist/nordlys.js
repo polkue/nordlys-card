@@ -4,7 +4,7 @@
    ny konfiguration "labels" til egne navne på lys, rum og scener. Kommentarer i koden er fortsat på italiensk.
    Udgives under GPL-3.0 (se LICENSE). */
 /* VERSION: ret kun her (se CLAUDE.md) */
-window.NORDLYS_VERSION = "2.93";
+window.NORDLYS_VERSION = "2.94";
 
 
 /* ---- disegno.js ---- */
@@ -2668,6 +2668,9 @@ window.NORDLYS_VERSION = "2.93";
       var EPc = ENT.energy, pcn = $("#en-pcorner");
       if (pcn) { var pcOn = !!EPc.heroPrice && !(EPc.heroFlow && EPc.flowPrices); pcn.hidden = !pcOn; if (pcOn) { var pcv = enNum(EPc.price); $("#en-pcv").textContent = pcv === null ? "—" : fmtP(pcv) + " kr/kWh"; } }
       if (EPc.heroPrice) { var pbh = $("#en-price"); if (pbh) pbh.hidden = true; }
+      /* Nordlys: energy.heroMinimal: true = den øverste boks på Energi viser kun målerne, "Effekt nu" og overskriften; elpris, undertekst og felter skjules */
+      var HMIN = !!EPc.heroMinimal; if (HMIN && pcn) pcn.hidden = true;
+      ["#en-sub", "#en-chips"].forEach(function (q) { var e2 = $(q); if (e2) e2.hidden = HMIN; });
       var m = enModel(), lv = enLevel(m), f = fmtW(m.power || 0);
       var hero = $("#en-hero"); hero.dataset.lvl = lv[0]; hero.classList.toggle("na", !!m.na);
       if (m.na) { $("#en-num").textContent = "—"; $("#en-unit").textContent = "W"; } else tweenW($("#en-num"), $("#en-unit"), m.power || 0);

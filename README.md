@@ -62,6 +62,7 @@ entities:
     price: input_number.elpris              # fast pris (kan rettes i kortet) — eller en sensor med live timepris, fx sensor.elpris fra Energi Data Service
     costTotal: sensor.elomkostning_total    # valgfri: samlet kr-tæller (kr); giver rigtige kr. pr. dag/måned/år ud fra timepriser
     heroPrice: true                         # valgfri: elprisen nu øverst til højre i den øverste boks på Energi; prisbjælken skjules
+    heroMinimal: true                       # valgfri: den øverste boks viser kun målerne, "Effekt nu" og overskriften (ingen elpris, undertekst eller felter)
     priceChart: true                        # valgfri: søjlegraf med elprisen time for time de næste 24 timer under toppen af Energi. Læser raw_today/raw_tomorrow (Energi Data Service, Nord Pool) eller today/tomorrow fra price-sensoren; kan også være et andet entity_id
     priceChartSale: true                    # valgfri: salgsprisen som lilla del nederst i hver prissøjle, der glider over i prisfarven (købsprisen står øverst) (fra salePrice med raw_today/raw_tomorrow); kan også være et andet entity_id
     priceChartSaleBars: true                # valgfri (med priceChartSale): salgsprisen som sin egen lilla søjle ved siden af købsprisen i stedet for nederst i prissøjlen
