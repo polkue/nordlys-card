@@ -110,6 +110,14 @@ labels:
 
 Lys under `extraLights` placeres i et rum ud fra rummets navn, og det er navnet efter `labels.rooms`.
 
+**Ekstra rum:** `extraRooms` tilføjer nye rum, fx et teknikrum, og `roomWidths` ændrer et rums bredde. Bredden tæller i sjettedele af rækken på bred skærm (1–3); på smal skærm fylder rummene som de andre. Læg lys eller kontakter i rummet med `extraLights` og `room: Teknik`.
+
+```yaml
+extraRooms:
+  - { n: Teknik, ic: mdi-pipe-valve, c: "#06B6D4", w: 1, after: Stue }   # after: placeres efter dette rum (ellers sidst)
+roomWidths: { Stue: 2 }
+```
+
 **Fjern lys-pladser:** Sæt en plads til `null` under `entities.lights`, for eksempel `corridoio: null`. Så forsvinder den, og rum uden lys skjules helt.
 
 ### Uden animationer
