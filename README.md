@@ -114,7 +114,7 @@ Lys under `extraLights` placeres i et rum ud fra rummets navn, og det er navnet 
 
 ```yaml
 extraRooms:
-  - { n: Teknik, ic: mdi-pipe-valve, c: "#06B6D4", w: 1, after: Stue }   # after: placeres efter dette rum (ellers sidst)
+  - { n: Teknik, ic: mdi-pipe-valve, c: "#06B6D4", w: 1, after: Stue, list: true }   # after: placeres efter dette rum (ellers sidst); list: lave rækker i stedet for fliser, så flere kan stå i et smalt rum (tryk på rækken tænder/slukker)
 roomWidths: { Stue: 2 }
 ```
 
